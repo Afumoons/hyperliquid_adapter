@@ -34,6 +34,14 @@ hyperliquid-python-sdk
 
 Read-only calls use stdlib HTTP and can be tested without the SDK.
 
+Current local venv is already installed at:
+
+```text
+C:\laragon\www\hyperliquid_adapter\.venv
+```
+
+Use `\.venv\Scripts\python` for reproducible local runs.
+
 ## Configuration
 
 Copy `.env.example` to `.env` if you want a local env file, but do **not** commit `.env`.
@@ -54,6 +62,12 @@ HL_APPROVAL_TOKEN=                 # required for guarded mainnet execution
 If using an API/agent wallet, `HL_ACCOUNT_ADDRESS` must be the real master/subaccount address, **not** the agent wallet address.
 
 ## CLI examples
+
+Check local setup without exposing secrets:
+
+```powershell
+.\.venv\Scripts\python -m hyperliquid_adapter.cli doctor --network testnet
+```
 
 Read all mids:
 
@@ -96,8 +110,16 @@ Actually submit a testnet order:
 ```powershell
 $env:HL_SECRET_KEY="0x...agent_or_test_wallet_key..."
 $env:HL_ACCOUNT_ADDRESS="0x...real_account_address..."
-python -m hyperliquid_adapter.cli place-limit --network testnet --coin ETH --side buy --size 0.01 --price 1100 --execute
+.\.venv\Scripts\python -m hyperliquid_adapter.cli place-limit --network testnet --coin ETH --side buy --size 0.01 --price 1100 --execute
 ```
+
+There is also a PowerShell helper template:
+
+```powershell
+.\scripts\configure_testnet_env.ps1 -AccountAddress "0x..." -SecretKey "0x..."
+```
+
+Do not paste real keys into chat. Set them locally in PowerShell or a secret manager.
 
 Mainnet execution has extra gates and should not be used until testnet is proven.
 

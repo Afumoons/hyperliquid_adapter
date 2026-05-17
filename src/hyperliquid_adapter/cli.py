@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 from typing import Any
 
@@ -88,6 +89,38 @@ def cmd_cancel(args: argparse.Namespace) -> None:
     _print_json(result)
 
 
+def cmd_doctor(args: argparse.Namespace) -> None:
+    config = _config(args)
+    sdk_available = importlib.util.find_spec("hyperliquid") is not None and importlib.util.find_spec("eth_account") is not None
+    checks = {
+        "network": config.network,
+        "base_url": config.base_url,
+        "sdk_available": sdk_available,
+        "account_address_configured": bool(config.account_address),
+        "secret_key_configured": bool(config.secret_key),
+        "vault_address_configured": bool(config.vault_address),
+        "allowed_coins": sorted(config.allowed_coins or []),
+        "max_order_notional_usd": config.max_order_notional_usd,
+        "live_trading_enabled": config.live_trading_enabled,
+        "approval_token_configured": bool(config.approval_token),
+        "mainnet_execute_ready": bool(
+            config.is_mainnet
+            and config.live_trading_enabled
+            and config.approval_token
+            and config.secret_key
+            and config.account_address
+        ),
+    }
+    warnings = []
+    if config.is_mainnet:
+        warnings.append("mainnet selected; execution still requires --execute and matching approval token")
+    if not config.account_address:
+        warnings.append("HL_ACCOUNT_ADDRESS not set; account-specific reads will require --account")
+    if not config.secret_key:
+        warnings.append("HL_SECRET_KEY not set; signed exchange actions are unavailable")
+    _print_json({"checks": checks, "warnings": warnings})
+
+
 def add_network(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--network", choices=["testnet", "mainnet"], default=None, help="Overrides HL_NETWORK")
 
@@ -105,6 +138,10 @@ def add_order_args(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Safe Hyperliquid adapter CLI")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("doctor", help="Check local adapter configuration without exposing secrets")
+    add_network(p)
+    p.set_defaults(func=cmd_doctor)
 
     p = sub.add_parser("mids", help="Fetch all mid prices")
     add_network(p)

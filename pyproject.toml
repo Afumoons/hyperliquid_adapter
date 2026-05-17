@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hyperliquid-adapter"
+version = "0.1.0"
+description = "Safe Hyperliquid read-only and guarded trading adapter"
+requires-python = ">=3.10"
+dependencies = [
+  "hyperliquid-python-sdk>=0.18.0",
+]
+
+[project.scripts]
+hl-adapter = "hyperliquid_adapter.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
